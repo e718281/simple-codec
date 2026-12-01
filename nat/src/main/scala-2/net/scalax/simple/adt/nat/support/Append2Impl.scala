@@ -4,7 +4,7 @@ package v5
 import shapeless._
 import shapeless.HList.ListCompat.#:
 
-object Append2Impl extends v5.AppenderSupport2[shapeless.HList, ::] {
+object Append2Impl extends AppenderSupport2[shapeless.HList, ::] {
   override object abcGen extends HListFunc[HList, ::] {
     override def takeHead[Head, Tail <: shapeless.HList](m: Head :: Tail): Head        = m.head
     override def takeTail[Head, Tail <: shapeless.HList](m: Head :: Tail): Tail        = m.tail
@@ -28,4 +28,7 @@ object CoProductFunc extends CoProductFunc[Coproduct, :+:] {
         head
       }
     }
+  private lazy val anyToABCFunc: ABCCoProduct[Any, Coproduct, Any :+: Coproduct]                          = super.toABCFunc[Any, Coproduct]
+  override def toABCFunc[Head, HCollecio <: Coproduct]: ABCCoProduct[Head, HCollecio, Head :+: HCollecio] =
+    anyToABCFunc.asInstanceOf[ABCCoProduct[Head, HCollecio, Head :+: HCollecio]]
 }

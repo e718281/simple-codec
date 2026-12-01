@@ -1,0 +1,50 @@
+@(hlistSize: Int)
+
+package net.scalax.simple.coproduct.core
+
+import net.scalax.simple.adt.nat.support.NatNext1
+
+trait CoProductSupport1[CoProLike, CoProApp[_, _ <: CoProLike] <: CoProLike, HListLike, AppendLike[_, _ <: HListLike] <: HListLike] { AppenderSupport2Self =>
+
+    def abcGen: net.scalax.simple.adt.nat.support.HListFunc[HListLike, AppendLike]
+    def coproGen: net.scalax.simple.adt.nat.support.CoProductFunc[CoProLike, CoProApp]
+
+    @for(i1 <- 1 to hlistSize) {
+      class Support@{i1}Context[
+        M[_ @for(i2 <- 2 to i1) { , _ }]
+        @for(i2 <- 1 to i1) { ,T@{i2}[_] }
+      ](
+        simpleAppender: SimpleCoProductX.Simple@{i1}.Appender[M  @for(i2 <- 1 to i1) { ,T@{i2} }]
+      ) {
+        class SupportInstance[
+            HCollection1 <: CoProLike
+            @for(i2 <- 2 to i1) { ,HCollection@i2 <: HListLike }
+        ](override val current: M[HCollection1 @for(i2 <- 2 to i1) { , HCollection@i2 }])
+            extends NatNext1.Support@{i1}[
+              M
+              , CoProLike
+              @for(i2 <- 2 to i1) { , HListLike }
+              , ({ type XUAPPendEach[X12, Tail <: CoProLike] = CoProApp[T1[X12], Tail] })#XUAPPendEach
+              @for(i2 <- 2 to i1) { , ({ type XUAPPendEach[X12, Tail <: HListLike] = AppendLike[T@{i2}[X12], Tail] })#XUAPPendEach }
+              , HCollection1
+              @for(i2 <- 2 to i1) { , HCollection@i2 }
+            ] {
+          SupportSelf =>
+          override def next[XPoint, X1, X2, X3, X4]
+            : SupportInstance[
+                CoProApp[T1[XPoint], HCollection1]
+                @for(i2 <- 2 to i1) { , AppendLike[T@{i2}[XPoint], HCollection@{i2}] }
+            ] = new SupportInstance[
+                CoProApp[T1[XPoint], HCollection1]
+                @for(i2 <- 2 to i1) { , AppendLike[T@{i2}[XPoint], HCollection@{i2}] }
+            ](current =
+                simpleAppender.append(
+                    AppenderSupport2Self.coproGen.toABCFunc[T1[XPoint], HCollection1],
+                    @for(i2 <- 2 to i1) { AppenderSupport2Self.abcGen.toABCFunc[T@{i2}[XPoint], HCollection@{i2}], }
+                    SupportSelf.current
+                )
+            )
+        }
+      }
+    }
+}

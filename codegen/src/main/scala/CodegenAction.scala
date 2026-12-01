@@ -35,6 +35,11 @@ object CodegenAction {
         data = net.scalax.coproduct.txt.SimpleCoProduct(7).body,
         createFolders = true
       )
+      os.write.over(
+        target = coproductRoot / "CoProductSupport1.scala",
+        data = net.scalax.coproduct.txt.CoProductSupport1(7).body,
+        createFolders = true
+      )
     }
   }
 }
